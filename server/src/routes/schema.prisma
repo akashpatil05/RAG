@@ -1,0 +1,369 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+
+  @@map("tenant_status")
+}
+
+enum TenantRole {
+  STUDENT
+  MENTOR
+  TENANT_ADMIN
+
+  @@map("tenant_role")
+}
+
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REMOVED
+
+  @@map("membership_status")
+}
+
+enum DocumentType {
+  RESUME
+  JOB_DESCRIPTION
+  RESOURCE
+
+  @@map("document_type")
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PROCESSING
+  READY
+  FAILED
+  DELETED
+
+  @@map("document_status")
+}
+
+enum DocumentVisibility {
+  PRIVATE
+  TENANT
+
+  @@map("document_visibility")
+}
+
+enum ConversationType {
+  MENTORSHIP
+  INTERVIEW
+  SUPPORT
+
+  @@map("conversation_type")
+}
+
+enum MessageRole {
+  SYSTEM
+  USER
+  ASSISTANT
+  FEEDBACK
+
+  @@map("message_role")
+}
+
+enum InterviewStatus {
+  CREATED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+
+  @@map("interview_status")
+}
+
+enum AiRequestStatus {
+  STARTED
+  SUCCEEDED
+  FAILED
+  REJECTED
+
+  @@map("ai_request_status")
+}
+
+model Tenant {
+  id        String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String       @unique @db.Citext
+  name      String
+  status    TenantStatus @default(ACTIVE)
+  planCode  String       @default("FREE") @map("plan_code")
+  settings  Json         @default("{}")
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  memberships   TenantUser[]
+  documents     Document[]
+  conversations Conversation[]
+  analytics     Analytics[]
+  aiRequests    AiRequest[]
+
+  @@map("tenants")
+}
+
+model User {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email           String    @unique @db.Citext
+  name            String
+  passwordHash    String    @map("password_hash")
+  platformRole    String    @default("USER") @map("platform_role")
+  status          String    @default("ACTIVE")
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  memberships TenantUser[]
+  auditLogs   AuditLog[]
+
+  @@map("users")
+}
+
+model TenantUser {
+  tenantId   String           @map("tenant_id") @db.Uuid
+  userId     String           @map("user_id") @db.Uuid
+  role       TenantRole
+  status     MembershipStatus @default(ACTIVE)
+  targetRole String?          @map("target_role")
+  joinedAt   DateTime         @default(now()) @map("joined_at") @db.Timestamptz(6)
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([tenantId, userId])
+  @@index([userId, status])
+  @@map("tenant_users")
+}
+
+model Document {
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String             @map("tenant_id") @db.Uuid
+  ownerUserId      String             @map("owner_user_id") @db.Uuid
+  type             DocumentType
+  visibility       DocumentVisibility @default(PRIVATE)
+  title            String
+  originalFileName String?            @map("original_file_name")
+  mimeType         String?            @map("mime_type")
+  storageKey       String?            @map("storage_key")
+  status           DocumentStatus     @default(UPLOADED)
+  activeVersionId  String?            @map("active_version_id") @db.Uuid
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt        DateTime?          @map("deleted_at") @db.Timestamptz(6)
+
+  tenant   Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  versions DocumentVersion[]
+  chunks   DocumentChunk[]
+  analyses ResumeAnalysis[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, ownerUserId, type, createdAt])
+  @@map("documents")
+}
+
+model DocumentVersion {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  documentId     String   @map("document_id") @db.Uuid
+  versionNumber  Int      @map("version_number")
+  extractedText  String?  @map("extracted_text")
+  checksumSha256 String   @map("checksum_sha256")
+  parserName     String?  @map("parser_name")
+  parserVersion  String?  @map("parser_version")
+  pageCount      Int?     @map("page_count")
+  metadata       Json     @default("{}")
+  createdBy      String   @map("created_by") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  document Document         @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  chunks   DocumentChunk[]
+  analyses ResumeAnalysis[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, documentId, versionNumber])
+  @@index([tenantId, documentId, versionNumber])
+  @@map("document_versions")
+}
+
+model DocumentChunk {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid
+  documentId        String   @map("document_id") @db.Uuid
+  documentVersionId String   @map("document_version_id") @db.Uuid
+  ownerUserId       String   @map("owner_user_id") @db.Uuid
+  chunkIndex        Int      @map("chunk_index")
+  section           String?
+  content           String
+  tokenCount        Int      @map("token_count")
+  metadata          Json     @default("{}")
+  embeddingModel    String?  @map("embedding_model")
+  embedding         Unsupported("vector(768)")?
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  document        Document        @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  documentVersion DocumentVersion @relation(fields: [documentVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, documentVersionId, chunkIndex])
+  @@index([tenantId, ownerUserId, documentVersionId])
+  @@map("document_chunks")
+}
+
+model ResumeAnalysis {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId          String   @map("tenant_id") @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  documentId        String   @map("document_id") @db.Uuid
+  documentVersionId String   @map("document_version_id") @db.Uuid
+  targetRole        String   @map("target_role")
+  atsScore          Int?     @map("ats_score") @db.SmallInt
+  readabilityScore  Int?     @map("readability_score") @db.SmallInt
+  keywordScore      Int?     @map("keyword_score") @db.SmallInt
+  result            Json
+  promptVersion     String   @map("prompt_version")
+  model             String
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  document        Document        @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  documentVersion DocumentVersion @relation(fields: [documentVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, userId, createdAt])
+  @@map("resume_analysis")
+}
+
+model Conversation {
+  id          String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId    String             @map("tenant_id") @db.Uuid
+  ownerUserId String             @map("owner_user_id") @db.Uuid
+  type        ConversationType
+  title       String?
+  metadata    Json               @default("{}")
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  archivedAt  DateTime?          @map("archived_at") @db.Timestamptz(6)
+
+  tenant     Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  messages   Message[]
+  interviews InterviewSession[]
+  aiRequests AiRequest[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, ownerUserId, updatedAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId       String      @map("tenant_id") @db.Uuid
+  conversationId String      @map("conversation_id") @db.Uuid
+  userId         String?     @map("user_id") @db.Uuid
+  role           MessageRole
+  content        String
+  citations      Json        @default("[]")
+  metadata       Json        @default("{}")
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, conversationId, createdAt])
+  @@map("messages")
+}
+
+model InterviewSession {
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String          @map("tenant_id") @db.Uuid
+  userId           String          @map("user_id") @db.Uuid
+  conversationId   String          @map("conversation_id") @db.Uuid
+  resumeDocumentId String?         @map("resume_document_id") @db.Uuid
+  company          String
+  targetRole       String          @map("target_role")
+  difficulty       String
+  status           InterviewStatus @default(CREATED)
+  score            Json?
+  startedAt        DateTime?       @map("started_at") @db.Timestamptz(6)
+  endedAt          DateTime?       @map("ended_at") @db.Timestamptz(6)
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, userId, createdAt])
+  @@map("interview_sessions")
+}
+
+model Analytics {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId   String   @map("tenant_id") @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  eventName  String   @map("event_name")
+  eventDate  DateTime @default(dbgenerated("CURRENT_DATE")) @map("event_date") @db.Date
+  dimensions Json     @default("{}")
+  metrics    Json     @default("{}")
+  occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, eventName, occurredAt])
+  @@map("analytics")
+}
+
+model AuditLog {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId     String?  @map("tenant_id") @db.Uuid
+  actorUserId  String?  @map("actor_user_id") @db.Uuid
+  action       String
+  resourceType String   @map("resource_type")
+  resourceId   String?  @map("resource_id") @db.Uuid
+  requestId    String?  @map("request_id")
+  ip           String?  @db.Inet
+  userAgent    String?  @map("user_agent")
+  beforeData   Json?    @map("before_data")
+  afterData    Json?    @map("after_data")
+  metadata     Json     @default("{}")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@map("audit_logs")
+}
+
+model AiRequest {
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tenantId         String          @map("tenant_id") @db.Uuid
+  userId           String          @map("user_id") @db.Uuid
+  conversationId   String?         @map("conversation_id") @db.Uuid
+  feature          String
+  provider         String
+  model            String
+  promptVersion    String          @map("prompt_version")
+  status           AiRequestStatus @default(STARTED)
+  inputTokens      Int?            @map("input_tokens")
+  outputTokens     Int?            @map("output_tokens")
+  latencyMs        Int?            @map("latency_ms")
+  estimatedCostUsd Decimal?        @map("estimated_cost_usd") @db.Decimal(12, 6)
+  errorCode        String?         @map("error_code")
+  requestHash      String?         @map("request_hash")
+  metadata         Json            @default("{}")
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  completedAt      DateTime?       @map("completed_at") @db.Timestamptz(6)
+
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversation Conversation? @relation(fields: [conversationId], references: [id])
+
+  @@index([tenantId, feature, createdAt])
+  @@map("ai_requests")
+}

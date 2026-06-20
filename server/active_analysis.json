@@ -1,0 +1,116 @@
+{
+  "success": true,
+  "fileName": "Akash_Ajay_Patil_Resume.pdf",
+  "targetRole": "Full Stack Engineer",
+  "atsScore": 58,
+  "readability": 65,
+  "keywords": 52,
+  "suggestions": [
+    {
+      "title": "Strengthen Backend Profile",
+      "desc": "While your frontend skills are evident, the target role 'Full Stack Engineer' requires significant backend proficiency. Explicitly list backend programming languages (e.g., Node.js, Python, Java), server-side frameworks (e.g., Express.js, Django, Spring Boot), and demonstrate experience with relational databases (e.g., PostgreSQL, MySQL) alongside MongoDB. Detail how you've designed and built APIs (RESTful, GraphQL) in your projects. Consider adding personal projects focused solely on backend development to showcase this skill.",
+      "icon": "auto_fix_high",
+      "color": "border-l-secondary text-secondary"
+    },
+    {
+      "title": "Quantify Project Impact",
+      "desc": "Enhance your project descriptions by quantifying achievements wherever possible. Instead of 'Implemented ticket purchasing flow,' consider 'Implemented secure ticket purchasing flow, handling X transactions daily and reducing processing time by Y%.' For 'Ensured 100% responsive design,' add metrics like 'achieved 95+ Lighthouse performance score on mobile devices.' Numbers provide concrete evidence of your contributions and impact, making your resume more compelling.",
+      "icon": "edit_note",
+      "color": "border-l-primary text-primary"
+    },
+    {
+      "title": "Realign Profile Summary",
+      "desc": "Your current summary explicitly identifies you as a 'Passionate Frontend Developer.' To align with a 'Full Stack Engineer' role, revise it to emphasize your full-stack aspirations and any existing backend experience, even if nascent. Mention your proficiency across both frontend and backend technologies, your understanding of database systems from coursework, and your eagerness to build end-to-end solutions. For example, 'Aspiring Full Stack Engineer with a strong foundation in modern frontend development (React, JavaScript) and emerging experience in backend technologies (MongoDB, API concepts).'",
+      "icon": "tips_and_updates",
+      "color": "border-l-tertiary text-tertiary"
+    },
+    {
+      "title": "Improve Resume Formatting",
+      "desc": "The excessive letter spacing in headings and some sections significantly impacts readability and can appear unprofessional to ATS and human readers. Standardize fonts, remove exaggerated spacing, and use clear, concise headings. Ensure consistent formatting throughout, making it easy to skim and extract information quickly. A cleaner layout improves the overall aesthetic and professional appeal.",
+      "icon": "edit_note",
+      "color": "border-l-primary text-primary"
+    },
+    {
+      "title": "Categorize and Broaden Technical Skills",
+      "desc": "The 'Technical Skill' section is very brief and lacks structure. Expand it by categorizing skills (e.g., 'Languages', 'Frontend Frameworks', 'Backend Technologies', 'Databases', 'Tools & DevOps'). Add all relevant technologies from your projects like Vite and Framer Motion. More importantly, add any other backend technologies you've learned or are learning, even if through self-study, to demonstrate your full-stack potential and keyword compatibility with ATS.",
+      "icon": "auto_fix_high",
+      "color": "border-l-secondary text-secondary"
+    }
+  ],
+  "missingSkills": [
+    {
+      "name": "Node.js",
+      "type": "critical"
+    },
+    {
+      "name": "Express.js",
+      "type": "critical"
+    },
+    {
+      "name": "SQL (e.g., PostgreSQL, MySQL)",
+      "type": "critical"
+    },
+    {
+      "name": "RESTful API Design/Development",
+      "type": "critical"
+    },
+    {
+      "name": "Git (Version Control)",
+      "type": "critical"
+    },
+    {
+      "name": "Cloud Platforms (AWS, Azure, GCP)",
+      "type": "warning"
+    },
+    {
+      "name": "Docker",
+      "type": "warning"
+    },
+    {
+      "name": "Testing Frameworks (e.g., Jest, React Testing Library)",
+      "type": "warning"
+    },
+    {
+      "name": "Authentication/Authorization Mechanisms",
+      "type": "warning"
+    }
+  ],
+  "projects": [
+    {
+      "title": "Grooviti. - An Event Ticket Booking Platform",
+      "desc": "Built an event booking and ticketing platform featuring a clean, user-friendly interface. Implemented a secure ticket purchasing flow with payment integration, integrated Cloudinary for image management, and created a responsive design for various devices with event search and filtering functionality.",
+      "tech": [
+        "React",
+        "MongoDB",
+        "Cloudinary",
+        "Responsive Design"
+      ]
+    },
+    {
+      "title": "TEDXPCCOER - Event Website",
+      "desc": "Developed an event website showcasing speakers, sessions, and event information. Built a hero section with video background and engaging animations, implementing smooth scroll effects and micro-interactions using Framer Motion. Ensured 100% responsive design across all screen sizes.",
+      "tech": [
+        "React",
+        "Vite",
+        "Framer Motion",
+        "CSS Animations"
+      ]
+    }
+  ],
+  "skills": {
+    "languages": [
+      "JavaScript",
+      "HTML",
+      "CSS"
+    ],
+    "frameworks": [
+      "React",
+      "Framer Motion"
+    ],
+    "tools": [
+      "MongoDB",
+      "Cloudinary",
+      "Vite"
+    ]
+  }
+}

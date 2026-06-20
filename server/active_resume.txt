@@ -1,0 +1,46 @@
+F R O N T E N D D E V E L O P E R & U I / U X E N T H U S I A S T
+R a v e t , P u n e	+ 9 1 7 6 6 6 6 3 9 6 8 0	a k a s h . p a t i l 0 5 @ g m a i l . c o m
+P A T I L	A K A S H
+P R O F I L E S U M M A R Y
+Passionate Frontend Developer with expertise in building responsive, user-centric web applications.
+Specialized in React, modern CSS, and interactive design. Strong focus on creating seamless digital
+experiences with clean, maintainable code. Currently pursuing B.Tech in Computer Science &
+Engineering at PCCOE&R, Pune. Dedicated to continuous learning and applying latest web
+technologies to solve real-world problems.
+P R O F E S S I O N A L S K I L L
+Communication
+Creativity
+T E C H N I C A L S K I L L
+Time Management
+Continuous Learning
+React 	JavaScript	HTML, CSS
+E D U C A T I O N
+BACHELOR OF TECHNOLOGY - COMPUTER SCIENCE & ENGINEERING
+Pimpri Chinchwad College of Engineering & Research (PCCOE&R)
+CGPA: 8.5
+Coursework: Database Management Systems, System Programming, Web Development
+2027
+HIGHER SECONDARY CERTIFICATE (HSC) - SCIENCE STREAM
+Chhatrapati Shivaji Junior College, Jalgaon
+Percentage: 72%
+2023
+P R O J E C T S
+Grooviti. - An Event Ticket Booking Platform
+Tech: React, MongoDB, Cloudinary, Responsive Design
+Built event booking and ticketing platform with clean, user-friendly interface
+Implemented ticket purchasing flow with secure payment integration
+Integrated Cloudinary for event image uploads and management
+Created responsive design for mobile, tablet, and desktop devices
+Added event search and filtering functionality with smooth animations
+TEDXPCCOER - Event Website
+Frontend Developer | Present
+Tech: React, Vite, Framer Motion, CSS Animations
+Developed website showcasing speakers, sessions, and event information
+Built hero section with video background and engaging animations
+Implemented smooth scroll effects and micro-interactions using Framer Motion
+Ensured 100% responsive design across all screen sizes
+Created interactive speaker cards and session pages with hover effects
+Ravet, Pune
+Full Stack Developer | Present
+
+-- 1 of 1 --
