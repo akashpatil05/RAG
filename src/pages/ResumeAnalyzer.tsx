@@ -21,7 +21,7 @@ export const ResumeAnalyzer: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    fetch('http://localhost:3000/api/resume/active', {
+    api('/api/resume/active', {
       headers: {
         Authorization: `Bearer ${localStorage.getItem('authToken') || ''}`
       }

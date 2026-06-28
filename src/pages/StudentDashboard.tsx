@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { api } from '../utils/api';
 import { useNavigate } from 'react-router-dom';
 
 export const StudentDashboard: React.FC = () => {
@@ -29,7 +29,9 @@ export const StudentDashboard: React.FC = () => {
     }
 
     // Fallback: fetch from server then persist per-user
-    fetch('http://localhost:3000/api/resume/active', {
+    api('/api/resume/active', {
+      headers: { Authorization: `Bearer ${localStorage.getItem('authToken') || ''}` }
+    })
       headers: {
         Authorization: `Bearer ${localStorage.getItem('authToken') || ''}`
       }
