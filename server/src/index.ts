@@ -31,4 +31,5 @@ app.get('/api/health', (req, res) => {
 // Start server
 app.listen(PORT, () => {
   console.log(`[Aura Backend] Server running on http://localhost:${PORT}`);
+  console.log('Backend is now running');
 });
